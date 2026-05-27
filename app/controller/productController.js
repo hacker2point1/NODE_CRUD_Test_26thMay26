@@ -189,11 +189,11 @@ class ProductController {
         sort,
       } = req.query;
 
-      // FILTER OBJECT
+     
 
       let filter = {};
 
-      // KEYWORD SEARCH
+      //search uisng keyword
 
       if (keyword) {
         filter.$or = [
@@ -227,7 +227,7 @@ class ProductController {
         ];
       }
 
-      // CATEGORY FILTER
+      // filter according to the category
 
       if (category) {
         filter.category = {
@@ -236,7 +236,7 @@ class ProductController {
         };
       }
 
-      // BRAND FILTER
+      // filter according to the brand name
 
       if (brand) {
         filter.brand = {
@@ -245,7 +245,7 @@ class ProductController {
         };
       }
 
-      // PRICE RANGE FILTER
+      // filter for the price range
 
       if (minPrice || maxPrice) {
         filter.price = {};
@@ -259,7 +259,7 @@ class ProductController {
         }
       }
 
-      // RATING FILTER
+      // filter for the rating
 
       if (rating) {
         filter["ratings.average"] = {
@@ -267,7 +267,7 @@ class ProductController {
         };
       }
 
-      // SORTING
+      // sorting logic
 
       let sortOption = {};
 
