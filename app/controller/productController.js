@@ -288,7 +288,7 @@ class ProductController {
 
       const products = await ProductModel.find(filter).sort(sortOption);
 
-      return res.status(200).json({
+      return res.status(StatusCode.SUCCESS).json({
         status: true,
 
         total: products.length,
@@ -298,7 +298,7 @@ class ProductController {
         data: products,
       });
     } catch (error) {
-      return res.status(500).json({
+      return res.status(StatusCode.SERVER_ERROR).json({
         status: false,
 
         message: "Failed to search products",
