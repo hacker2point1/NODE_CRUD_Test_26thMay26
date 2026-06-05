@@ -1,3 +1,4 @@
+const fs = require("fs");
 const ProductModel = require("../models/product");
 const Product = require("../models/product");
 const StatusCode = require("../utils/statusCode");
@@ -30,6 +31,12 @@ class ProductController {
         "price",
       ];
 
+      let imagesData = [];
+
+      if (req.files && req.files.length > 0) {
+        imagesData = req.files.map((file) => ({ url: file.path }));
+      }
+
       for (let field of requiredFields) {
         if (!req.body[field]) {
           return res.status(StatusCode.BAD_REQUEST).json({
@@ -58,7 +65,7 @@ class ProductController {
         discountPrice,
         currency,
         variants,
-        images,
+        images: imagesData.length > 0 ? imagesData : images,
         tags,
         status,
       });
@@ -134,10 +141,16 @@ class ProductController {
   async updateProduct(req, res) {
     try {
       const id = req.params.id;
+      const updateData = { ...req.body };
 
-      const updateProduct = await ProductModel.findByIdAndUpdate(id, req.body, {
-        returnDocument: "after",
+      if (req.files && req.files.length > 0) {
+        updateData.images = req.files.map((file) => ({ url: file.path }));
+      }
+
+      const updateProduct = await ProductModel.findByIdAndUpdate(id, updateData, {
+        new: true,
         runValidators: true,
+        context: "query",
       });
       if (!updateProduct) {
         return res.status(StatusCode.BAD_REQUEST).json({
@@ -147,18 +160,30 @@ class ProductController {
       }
       return res.status(StatusCode.SUCCESS).json({
         status: true,
-        message: "Product updated succesfully",
+        message: "Product updated successfully",
         data: updateProduct,
       });
     } catch (err) {
       return res.status(StatusCode.SERVER_ERROR).json({
         status: false,
         message: "Something went wrong",
-        error: error,
+        error: err.message,
       });
     }
   }
-
+//soft delete product
+  async softDeleteProduct(req, res) {
+    try {
+      const id = req.params.id;
+      await Product.findByIdAndUpdate(id, {
+        isDeleted: true,
+        deletedAt: new Date(),
+      });
+      res.redirect("/");
+    } catch (error) {
+      console.log(error);
+    }
+  }
   //delete the rpoduct
   async deleteProduct(req, res) {
     try {
