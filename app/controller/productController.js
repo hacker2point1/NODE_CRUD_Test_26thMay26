@@ -105,9 +105,19 @@ class ProductController {
     try {
       const id = req.params.id;
       const edit = await Product.findById(id);
+
+      if(!edit){
+        return res.status(StatusCode.NOT_FOUND).json({
+          status:false,
+          message:"Product ID did't match"
+        })
+      }
+
+
+
       return res.status(StatusCode.SUCCESS).json({
         status: true,
-        message: "get single product",
+        message: "Data fetched successfully",
         data: edit,
       });
     } catch (error) {
