@@ -316,20 +316,32 @@ class ProductController {
           $options: "i",
         };
       }
+      if(size){
+        filter.size = {
+          $regex: size,
+          $options: "i",
+        }
+      }
+      if(color){
+        filter.color = {
+          $regex: color,
+          $options: "i",
+        }
+      }
 
       // filter for the price range
 
-      if (minPrice || maxPrice) {
-        filter.price = {};
+      // if (minPrice || maxPrice) {
+      //   filter.price = {};
 
-        if (minPrice) {
-          filter.price.$gte = Number(minPrice);
-        }
+      //   if (minPrice) {
+      //     filter.price.$gte = Number(minPrice);
+      //   }
 
-        if (maxPrice) {
-          filter.price.$lte = Number(maxPrice);
-        }
-      }
+      //   if (maxPrice) {
+      //     filter.price.$lte = Number(maxPrice);
+      //   }
+      // }
 
       // filter for the rating
 
