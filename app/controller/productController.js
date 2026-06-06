@@ -86,12 +86,10 @@ class ProductController {
       });
     }
   }
-
   //get all product
-
-  async getAllProduct(req, res) {
+   async getAllProduct(req, res) {
     try {
-      const products = await ProductModel.find();
+      const products = await ProductModel.find({ isDeleted: false });
       return res.status(StatusCode.SUCCESS).json({
         status: true,
         total: products.length,
@@ -111,16 +109,14 @@ class ProductController {
   async getSingleProduct(req, res) {
     try {
       const id = req.params.id;
-      const edit = await Product.findById(id);
+      const edit = await ProductModel.findOne({ _id: id, isDeleted: false });
 
-      if(!edit){
+      if (!edit) {
         return res.status(StatusCode.NOT_FOUND).json({
-          status:false,
-          message:"Product ID did't match"
-        })
+          status: false,
+          message: "Product ID didn't match or product was deleted",
+        });
       }
-
-
 
       return res.status(StatusCode.SUCCESS).json({
         status: true,
@@ -137,7 +133,6 @@ class ProductController {
   }
 
   //update the product
-
   async updateProduct(req, res) {
     try {
       const id = req.params.id;
@@ -147,15 +142,19 @@ class ProductController {
         updateData.images = req.files.map((file) => ({ url: file.path }));
       }
 
-      const updateProduct = await ProductModel.findByIdAndUpdate(id, updateData, {
-        new: true,
-        runValidators: true,
-        context: "query",
-      });
+      const updateProduct = await ProductModel.findOneAndUpdate(
+        { _id: id, isDeleted: false },
+        updateData,
+        {
+          new: true,
+          runValidators: true,
+          context: "query",
+        }
+      );
       if (!updateProduct) {
         return res.status(StatusCode.BAD_REQUEST).json({
           status: false,
-          message: "Product not found",
+          message: "Product not found or it has been deleted",
         });
       }
       return res.status(StatusCode.SUCCESS).json({
@@ -175,13 +174,37 @@ class ProductController {
   async softDeleteProduct(req, res) {
     try {
       const id = req.params.id;
-      await Product.findByIdAndUpdate(id, {
-        isDeleted: true,
-        deletedAt: new Date(),
+      const deletedProduct = await ProductModel.findByIdAndUpdate(
+        id,
+        {
+          isDeleted: true,
+          deletedAt: new Date(),
+        },
+        {
+          new: true,
+          runValidators: true,
+          context: "query",
+        }
+      );
+
+      if (!deletedProduct) {
+        return res.status(StatusCode.NOT_FOUND).json({
+          status: false,
+          message: "Product not found",
+        });
+      }
+
+      return res.status(StatusCode.SUCCESS).json({
+        status: true,
+        message: "Product soft-deleted successfully",
+        data: deletedProduct,
       });
-      res.redirect("/");
     } catch (error) {
-      console.log(error);
+      return res.status(StatusCode.SERVER_ERROR).json({
+        status: false,
+        message: "Something went wrong",
+        error: error.message,
+      });
     }
   }
   //delete the rpoduct
@@ -202,7 +225,7 @@ class ProductController {
         data: deleteProduct,
       });
     } catch (error) {
-      req.status(StatusCode.SERVER_ERROR).json({
+      res.status(StatusCode.SERVER_ERROR).json({
         status: false,
         message: "something went wrong",
         error: error,
@@ -218,15 +241,17 @@ class ProductController {
         keyword,
         category,
         brand,
-        minPrice = req.query.minprice,
-        maxPrice = req.query.maxprice,
+        // minPrice = req.query.minprice,
+        // maxPrice = req.query.maxprice,
         rating,
         sort,
+        size,
+        color
       } = req.query;
 
      
 
-      let filter = {};
+      let filter = { isDeleted: false };
 
       //search uisng keyword
 
@@ -259,6 +284,18 @@ class ProductController {
               $options: "i",
             },
           },
+          {
+            color:{
+              $regex:keyword,
+              $options:"i"
+            }
+          },
+          {
+            size:{
+              $regex:keyword,
+              $options:"i"
+            }
+          }
         ];
       }
 

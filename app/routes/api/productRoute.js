@@ -20,6 +20,6 @@ router.get("/search/product", productController.searchProduct);
 
 
 //soft delete product
-router.post("/deleteSoft/product", productController.softDeleteProduct)
+router.post("/deleteSoft/product/:id", productController.softDeleteProduct)
 
 module.exports = router;

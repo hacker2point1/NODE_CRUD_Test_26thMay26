@@ -90,6 +90,10 @@ const ProductSchema = new schema(
       default: false,
     },
 
+    deletedAt: {
+      type: Date,
+    },
+
     ratings: {
       average: {
         type: Number,
