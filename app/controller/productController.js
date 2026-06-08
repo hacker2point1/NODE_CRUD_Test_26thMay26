@@ -5,87 +5,170 @@ const StatusCode = require("../utils/statusCode");
 
 class ProductController {
   //create product
-  async createProduct(req, res) {
-    try {
-      const {
-        name,
-        description,
-        shortDescription,
-        brand,
-        category,
-        price,
-        discountPrice,
-        currency,
-        variants,
-        images,
-        tags,
-        status,
-      } = req.body;
+  // async createProduct(req, res) {
+  //   try {
+  //     const {
+  //       name,
+  //       description,
+  //       shortDescription,
+  //       brand,
+  //       category,
+  //       price,
+  //       discountPrice,
+  //       currency,
+  //       variants,
+  //       images,
+  //       tags,
+  //       status,
+  //       color,
+  //       size
+  //     } = req.body;
 
-      // Required field
-      const requiredFields = [
-        "name",
-        "description",
-        "brand",
-        "category",
-        "price",
-      ];
+  //     // Required field
+  //     const requiredFields = [
+  //       "name",
+  //       "description",
+  //       "brand",
+  //       "category",
+  //      "variants"
+  //     ];
 
-      let imagesData = [];
+  //     let imagesData = [];
 
-      if (req.files && req.files.length > 0) {
-        imagesData = req.files.map((file) => ({ url: file.path }));
-      }
+  //     if (req.files && req.files.length > 0) {
+  //       imagesData = req.files.map((file) => ({ url: file.path }));
+  //     }
 
-      for (let field of requiredFields) {
-        if (!req.body[field]) {
-          return res.status(StatusCode.BAD_REQUEST).json({
-            status: false,
-            message: `${field} is required`,
-          });
+  //     for (let field of requiredFields) {
+  //       if (!req.body[field]) {
+  //         return res.status(StatusCode.BAD_REQUEST).json({
+  //           status: false,
+  //           message: `${field} is required`,
+  //         });
+  //       }
+  //     }
+
+  //     // Price validation
+  //     if (price < 0) {
+  //       return res.status(StatusCode.BAD_REQUEST).json({
+  //         status: false,
+  //         message: "Price should not be negative",
+  //       });
+  //     }
+
+  //     // Create product
+  //     const product = new ProductModel({
+  //       name,
+  //       description,
+  //       shortDescription,
+  //       brand,
+  //       category,
+  //       price,
+  //       discountPrice,
+  //       currency,
+  //       variants,
+  //       images: imagesData.length > 0 ? imagesData : images,
+  //       tags,
+  //       status,
+  //     });
+
+  //     // Save product
+  //     const data = await product.save();
+
+  //     return res.status(StatusCode.CREATED).json({
+  //       status: true,
+  //       message: "Product created successfully",
+  //       data: data,
+  //     });
+  //   } catch (err) {
+  //     return res.status(StatusCode.SERVER_ERROR).json({
+  //       status: false,
+  //       message: "Something went wrong",
+  //       error: err.message,
+  //     });
+  //   }
+  // }
+
+
+
+
+ async createProduct(req,res){
+        try {
+            const{
+                name,
+                description,
+                shortDescription,
+                brand,
+                category,
+                price,
+                discountPrice,
+                currency,
+                variants,
+                images,
+                tags,
+                status,
+                isDeleted,
+                ratings,
+            } = req.body
+            
+            const product = new Product({
+                name,
+                description,
+                shortDescription,
+                brand,
+                category,
+                price,
+                discountPrice,
+                currency,
+                variants,
+                images,
+                tags,
+                status
+            })
+
+
+
+            if((!name || !description)){
+                return res.status(StatusCode.BAD_REQUEST)
+                            .json({
+                                status:false,
+                                message:"Name and Description are required"
+                            })
+            }
+
+
+
+            if(req.file){
+                product.productImage = req.file.path
+            }
+            const data = await product.save();
+            return res.status(StatusCode.CREATED).json({
+                status:true,
+                message:"Product created successfully",
+                data:data
+            })
+        } catch (error) {
+            return res.status(StatusCode.SERVER_ERROR).json({
+                status:false,
+                message:"something went wrong in product creation",
+                error:error.message
+            })
         }
-      }
-
-      // Price validation
-      if (price < 0) {
-        return res.status(StatusCode.BAD_REQUEST).json({
-          status: false,
-          message: "Price should not be negative",
-        });
-      }
-
-      // Create product
-      const product = new ProductModel({
-        name,
-        description,
-        shortDescription,
-        brand,
-        category,
-        price,
-        discountPrice,
-        currency,
-        variants,
-        images: imagesData.length > 0 ? imagesData : images,
-        tags,
-        status,
-      });
-
-      // Save product
-      const data = await product.save();
-
-      return res.status(StatusCode.CREATED).json({
-        status: true,
-        message: "Product created successfully",
-        data: data,
-      });
-    } catch (err) {
-      return res.status(StatusCode.SERVER_ERROR).json({
-        status: false,
-        message: "Something went wrong",
-        error: err.message,
-      });
     }
-  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   //get all product
    async getAllProduct(req, res) {
     try {
